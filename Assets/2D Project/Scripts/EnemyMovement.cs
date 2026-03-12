@@ -10,6 +10,8 @@ public class EnemyMovement : MonoBehaviour
 
     public delegate void AllEnemiesDiedFunc();
     public static event AllEnemiesDiedFunc OnAllEnemiesDied;
+    public delegate void EnemyStepFunc();
+    public static event EnemyStepFunc OnEnemyStep;
 
     private bool movingRight = true;
     
@@ -41,6 +43,8 @@ public class EnemyMovement : MonoBehaviour
             } else {
                 transform.position += Vector3.left * moveAmount;
             }
+
+            OnEnemyStep?.Invoke();
         }
     }
 

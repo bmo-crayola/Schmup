@@ -2,21 +2,30 @@ using UnityEngine;
 using TMPro;
 using System.Collections;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 
 public class GameManager : MonoBehaviour
 {
     public TextMeshProUGUI scoreText;
     public TextMeshProUGUI highScoreText;
     public Camera uiCamera;
+    public AudioClip backgroundMusic;
     
     private int score = 0;
     private int highScore = 0;
     private static bool hasShownStartUIThisPlaySession = false;
     private const string HIGH_SCORE_KEY = "HIGH_SCORE";
 
+    AudioSource audioSource;
+
     void Start()
     {
-        // todo - sign up for notification about enemy death 
+        audioSource = GetComponent<AudioSource>();
+        audioSource.clip = backgroundMusic;
+        audioSource.loop = true;
+        audioSource.volume = 0.25f;
+        audioSource.Play();
+
         Enemy.OnEnemyDied += EnemyDied;
         EnemyMovement.OnAllEnemiesDied += AllEnemiesDied;
         Player.OnPlayerDied += PlayerDied;
@@ -36,6 +45,7 @@ public class GameManager : MonoBehaviour
         Enemy.OnEnemyDied -= EnemyDied;
         EnemyMovement.OnAllEnemiesDied -= AllEnemiesDied;
         Player.OnPlayerDied -= PlayerDied;
+        audioSource.Stop();
     }
 
     void EnemyDied(float points) {
@@ -53,11 +63,13 @@ public class GameManager : MonoBehaviour
 
     void AllEnemiesDied() {
         Debug.Log("You Win!");
+        audioSource.Stop();
         StartCoroutine(GameOverSequence());
     }
 
     void PlayerDied() {
         Debug.Log("You Lose!");
+        audioSource.Stop();
         StartCoroutine(GameOverSequence());
     }
 
@@ -88,7 +100,7 @@ public class GameManager : MonoBehaviour
     }
 
     void ReloadScene() {
-        UnityEngine.SceneManagement.SceneManager.LoadScene(0);
+        SceneManager.LoadScene("Tuesday");
     }
 
 
